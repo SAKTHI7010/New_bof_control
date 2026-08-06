@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.stypy_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.streamlit/config.toml.bak
+.venv/
+venv/
+ENV/
+env/
+.env
+.DS_Store

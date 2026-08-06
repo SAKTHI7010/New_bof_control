@@ -1,0 +1,8 @@
+# BOF Control Suite — Converter Console
+# Tkinter ships with Python (Debian/Ubuntu: sudo apt-get install python3-tk).
+numpy>=1.21
+pandas>=1.3
+matplotlib>=3.5
+pillow>=9.0      # renders the converter synoptic (gradients / glow)
+openpyxl>=3.0    # only needed to load .xlsx heats / source workbook
+streamlit>=1.35  # web app front-end (run_streamlit.bat / run_streamlit.sh)
