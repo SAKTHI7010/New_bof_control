@@ -44,6 +44,8 @@ if "playing" not in st.session_state:
     st.session_state["playing"] = False
 if "play_speed" not in st.session_state:
     st.session_state["play_speed"] = "50x"
+if "scrub_slider" not in st.session_state:
+    st.session_state["scrub_slider"] = 0
 
 # ── Navigation with icons ─────────────────────────────────────────────────────
 NAV = [
@@ -125,11 +127,13 @@ with ctrl_col:
     with btn_cols[0]:
         if st.button("⟳", key="btn_reset_transport", help="Reset to start"):
             state.idx = 0
+            st.session_state["scrub_slider"] = 0
             st.session_state["playing"] = False
             st.rerun()
     with btn_cols[1]:
         if st.button("◀", key="btn_step_back", help="Step back 1 second"):
             state.idx = max(0, state.idx - 1)
+            st.session_state["scrub_slider"] = state.idx
             st.session_state["playing"] = False
             st.rerun()
     with btn_cols[2]:
@@ -141,6 +145,7 @@ with ctrl_col:
     with btn_cols[3]:
         if st.button("▶", key="btn_step_fwd", help="Step forward 1 second"):
             state.idx = min(heat.n - 1, state.idx + 1)
+            st.session_state["scrub_slider"] = state.idx
             st.session_state["playing"] = False
             st.rerun()
     with btn_cols[4]:
@@ -155,18 +160,19 @@ with ctrl_col:
 
 with slider_col:
     progress_pct = int(idx / max(1, heat.n - 1) * 100)
-    new_idx = st.slider(
+    
+    def on_slider_change():
+        state.idx = st.session_state["scrub_slider"]
+        st.session_state["playing"] = False
+        
+    st.slider(
         f"Position — {progress_pct}% · {idx}/{heat.n-1}s",
         min_value=0,
         max_value=heat.n - 1,
-        value=state.idx,
         key="scrub_slider",
+        on_change=on_slider_change,
         help="Drag to jump to any second in the heat",
     )
-    if new_idx != state.idx:
-        state.idx = new_idx
-        st.session_state["playing"] = False
-        st.rerun()
 
 # ── Render the active panel ───────────────────────────────────────────────────
 page_key = dict(NAV)[page]
@@ -207,6 +213,7 @@ if st.session_state["playing"]:
     step = SPEED_STEPS.get(st.session_state["play_speed"], 3)
     if state.idx < heat.n - 1:
         state.idx = min(heat.n - 1, state.idx + step)
+        st.session_state["scrub_slider"] = state.idx
         time.sleep(0.05)   # ~20 fps; keep rerun cadence smooth
         st.rerun()
     else:
