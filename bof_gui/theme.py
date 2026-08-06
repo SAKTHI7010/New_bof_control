@@ -6,9 +6,6 @@ console (BOF_Integrated_Control_Model_v2.html :root variables) so that the
 desktop and web front-ends are visually identical.
 """
 from __future__ import annotations
-import tkinter as tk
-from tkinter import ttk
-
 
 class C:
     # ---- core surfaces (exact HTML :root) ----
@@ -104,8 +101,10 @@ def apply_mpl_rc():
     })
 
 
-def style_ttk(root: tk.Misc):
+def style_ttk(root):
     """Set up a dark ttk theme approximating the console."""
+    import tkinter as tk
+    from tkinter import ttk
     st = ttk.Style(root)
     try:
         st.theme_use("clam")

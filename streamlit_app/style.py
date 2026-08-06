@@ -108,6 +108,10 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   border-radius: 6px;
   margin-bottom: 0.75rem;
   overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.bof-card:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
 }
 .bof-card-header {
   display: flex;
@@ -131,12 +135,28 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   padding: 0.75rem 0.9rem;
 }
 
+/* Card coloring based on pages */
+.card-overview { border-top: 4px solid var(--hot) !important; box-shadow: 0 4px 15px rgba(255, 122, 24, 0.08) !important; }
+.card-charge   { border-top: 4px solid #33D69A !important; box-shadow: 0 4px 15px rgba(51, 214, 154, 0.08) !important; }
+.card-charts   { border-top: 4px solid #5B8CFF !important; box-shadow: 0 4px 15px rgba(91, 140, 255, 0.08) !important; }
+.card-dry      { border-top: 4px solid #FF5252 !important; box-shadow: 0 4px 15px rgba(255, 82, 82, 0.08) !important; }
+.card-model    { border-top: 4px solid #8C6BFF !important; box-shadow: 0 4px 15px rgba(140, 107, 255, 0.08) !important; }
+.card-data     { border-top: 4px solid #33D3E3 !important; box-shadow: 0 4px 15px rgba(51, 211, 227, 0.08) !important; }
+.card-help     { border-top: 4px solid #A6E24B !important; box-shadow: 0 4px 15px rgba(166, 226, 75, 0.08) !important; }
+.card-valid    { border-top: 4px solid #FFB020 !important; box-shadow: 0 4px 15px rgba(255, 176, 32, 0.08) !important; }
+
 /* ── KPI tiles ───────────────────────────────────────────────── */
 .kpi-tile {
   background: var(--inset);
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 0.6rem 0.75rem 0.5rem;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.kpi-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--line2) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
 }
 .kpi-label {
   color: var(--ink-dim);
@@ -182,6 +202,7 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.4);
 }
 .advice-icon {
   font-size: 1.3rem;
@@ -213,6 +234,10 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   border-radius: 5px;
   padding: 0.5rem 0.6rem;
   text-align: left;
+  transition: transform 0.15s;
+}
+.sig-meter:hover {
+  transform: scale(1.03);
 }
 .sig-name { color: var(--ink-dim); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
 .sig-val  { font-family: 'JetBrains Mono', monospace; font-size: 1.0rem; font-weight: 700; margin: 0.25rem 0; }
@@ -222,7 +247,7 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
 
 /* ── Header banner ───────────────────────────────────────────── */
 .bof-header {
-  background: var(--panel);
+  background: linear-gradient(90deg, var(--panel) 0%, var(--panel2) 100%);
   border-bottom: 1px solid var(--line);
   padding: 0.7rem 1.2rem;
   display: flex;
@@ -231,6 +256,7 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   margin: -1rem -1rem 1rem -1rem;
   flex-wrap: wrap;
   gap: 0.5rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
 }
 .bof-logo-box {
   background: var(--hot-soft);
@@ -256,6 +282,7 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
 .pill-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
 
@@ -269,6 +296,7 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   font-size: 0.88rem;
   display: inline-flex;
   gap: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
 .clockbox .t  { color: var(--ink); }
 .clockbox .o2 { color: var(--hot2); }
@@ -282,11 +310,12 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   font-family: 'Inter', sans-serif !important;
   font-weight: 600 !important;
   padding: 0.45rem 1rem !important;
-  transition: background 0.15s !important;
+  transition: all 0.15s ease-in-out !important;
 }
 [data-testid="stButton"] > button:hover {
   background: var(--line) !important;
   color: var(--ink) !important;
+  transform: translateY(-1px) !important;
 }
 [data-testid="stButton"] > button[kind="primary"] {
   background: var(--hot) !important;
@@ -295,6 +324,7 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
 }
 [data-testid="stButton"] > button[kind="primary"]:hover {
   background: var(--hot2) !important;
+  box-shadow: 0 0 10px rgba(255,122,24,0.4) !important;
 }
 
 /* ── Inputs ──────────────────────────────────────────────────── */
@@ -304,7 +334,6 @@ h3 { color: var(--ink) !important; font-size: 1.0rem  !important; font-weight: 6
   color: var(--ink) !important;
   border: 1px solid var(--line) !important;
   border-radius: 4px !important;
-  font-family: 'JetBrains Mono', monospace !important;
 }
 [data-testid="stNumberInput"] input:focus,
 [data-testid="stTextInput"]   input:focus {
@@ -378,7 +407,7 @@ hr { border-color: var(--line) !important; margin: 0.5rem 0 !important; }
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.5rem;
   border-radius: 4px;
   font-size: 0.85rem;
   font-family: 'Inter', sans-serif;

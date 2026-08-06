@@ -1,26 +1,23 @@
 """
-BOF Control Suite — Streamlit web app.
+BOF Control Suite — Streamlit web app (enhanced).
 
-Layout mirrors the Tkinter desktop console exactly:
-  header  |  sidebar nav  |  content panel
-  status bar (bottom)
-
-The bof_control_model engine is reused unchanged.
-Session state holds Heat + Charge objects and the current index (idx).
+Changes from v1:
+- Auto-play transport with Play/Pause, Step, Reset, and Speed selector
+- Page icons in sidebar navigation
+- Colorful themed cards per page
 """
 from __future__ import annotations
 
 import sys
 import os
+import time
 
-# Make the parent of this file's parent importable (bof_control_model lives there)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 import streamlit as st
 
-# ── page config must be FIRST Streamlit call ──────────────────────────────────
 st.set_page_config(
     page_title="BOF Control Suite — Converter Console",
     page_icon="🔥",
@@ -39,20 +36,29 @@ except Exception:
     ENGINE_VERSION = "?"
 APP_VERSION = "1.0.0"
 
-# ── navigation ────────────────────────────────────────────────────────────────
+# ── Speed table ───────────────────────────────────────────────────────────────
+SPEED_STEPS = {"20x": 1, "50x": 3, "120x": 8, "300x": 20, "Max": 40}
+
+# ── Playback session state defaults ───────────────────────────────────────────
+if "playing" not in st.session_state:
+    st.session_state["playing"] = False
+if "play_speed" not in st.session_state:
+    st.session_state["play_speed"] = "50x"
+
+# ── Navigation with icons ─────────────────────────────────────────────────────
 NAV = [
-    ("Overview",   "overview"),
-    ("Charge",     "charge"),
-    ("Charts",     "charts"),
-    ("Dry blow",   "dry_blow"),
-    ("Model",      "model"),
-    ("Data",       "data"),
-    ("Help",       "help"),
-    ("Validation", "validation"),
+    ("👁️  Overview",   "overview"),
+    ("⚖️  Charge",     "charge"),
+    ("📈  Charts",     "charts"),
+    ("🚨  Dry blow",   "dry_blow"),
+    ("🔧  Model",      "model"),
+    ("📂  Data",       "data"),
+    ("📖  Help",       "help"),
+    ("✅  Validation", "validation"),
 ]
 
 with st.sidebar:
-    st.markdown("<p>CONSOLE</p>", unsafe_allow_html=True)
+    st.markdown("<p style='padding:1rem 1rem 0.4rem;color:#5F7789;font-size:0.7rem;font-weight:700;letter-spacing:0.08em'>CONSOLE</p>", unsafe_allow_html=True)
     page = st.radio(
         label="",
         options=[n[0] for n in NAV],
@@ -61,17 +67,17 @@ with st.sidebar:
     )
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown(
-        f"<div style='padding:0.5rem 1rem;color:var(--ink-faint);font-size:0.7rem;"
-        f"font-family:monospace'>engine {ENGINE_VERSION}<br>app {APP_VERSION}</div>",
+        f"<div style='padding:0.5rem 1rem;color:#5F7789;font-size:0.7rem;font-family:monospace'>"
+        f"engine {ENGINE_VERSION}<br>app {APP_VERSION}</div>",
         unsafe_allow_html=True,
     )
 
-# ── shared state ──────────────────────────────────────────────────────────────
+# ── Shared state ──────────────────────────────────────────────────────────────
 state = get_state()
 heat  = state.heat
 idx   = state.idx
 
-# ── header ────────────────────────────────────────────────────────────────────
+# ── Header ────────────────────────────────────────────────────────────────────
 lvl       = int(heat.lvl[idx])
 lvl_name  = ("STABLE", "WATCH", "RISK")[lvl]
 lvl_class = ("stable", "watch", "risk")[lvl]
@@ -111,28 +117,60 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# ── scrubber (transport) ──────────────────────────────────────────────────────
-scol1, scol2 = st.columns([6, 1])
-with scol1:
+# ── Transport controls ────────────────────────────────────────────────────────
+ctrl_col, slider_col = st.columns([3, 7])
+
+with ctrl_col:
+    btn_cols = st.columns(5)
+    with btn_cols[0]:
+        if st.button("⟳", key="btn_reset_transport", help="Reset to start"):
+            state.idx = 0
+            st.session_state["playing"] = False
+            st.rerun()
+    with btn_cols[1]:
+        if st.button("◀", key="btn_step_back", help="Step back 1 second"):
+            state.idx = max(0, state.idx - 1)
+            st.session_state["playing"] = False
+            st.rerun()
+    with btn_cols[2]:
+        play_label = "⏸" if st.session_state["playing"] else "▶"
+        play_help  = "Pause auto-play" if st.session_state["playing"] else "Auto-play heat"
+        if st.button(play_label, key="btn_play_pause", help=play_help, type="primary"):
+            st.session_state["playing"] = not st.session_state["playing"]
+            st.rerun()
+    with btn_cols[3]:
+        if st.button("▶", key="btn_step_fwd", help="Step forward 1 second"):
+            state.idx = min(heat.n - 1, state.idx + 1)
+            st.session_state["playing"] = False
+            st.rerun()
+    with btn_cols[4]:
+        st.session_state["play_speed"] = st.selectbox(
+            "Speed",
+            options=list(SPEED_STEPS.keys()),
+            index=1,
+            key="speed_select",
+            label_visibility="collapsed",
+            help="Playback speed multiplier",
+        )
+
+with slider_col:
+    progress_pct = int(idx / max(1, heat.n - 1) * 100)
     new_idx = st.slider(
-        "▶  Playback position",
+        f"Position — {progress_pct}% · {idx}/{heat.n-1}s",
         min_value=0,
         max_value=heat.n - 1,
         value=state.idx,
         key="scrub_slider",
-        help="Drag to scrub through the heat. Arrow keys step one second.",
-        label_visibility="visible",
+        help="Drag to jump to any second in the heat",
     )
     if new_idx != state.idx:
         state.idx = new_idx
-        st.rerun()
-with scol2:
-    if st.button("⟳  Reset", key="btn_reset"):
-        state.idx = 0
+        st.session_state["playing"] = False
         st.rerun()
 
-# ── render the active panel ───────────────────────────────────────────────────
+# ── Render the active panel ───────────────────────────────────────────────────
 page_key = dict(NAV)[page]
+
 if page_key == "overview":
     from pages_st.overview import render
 elif page_key == "charge":
@@ -152,11 +190,26 @@ elif page_key == "validation":
 
 render(state)  # type: ignore[possibly-undefined]
 
-# ── status bar ───────────────────────────────────────────────────────────────
+# ── Status bar ────────────────────────────────────────────────────────────────
+play_status = "⏵ Playing" if st.session_state["playing"] else "⏸ Paused"
 st.markdown(
     f"""<div class="status-bar">
-  <span>Heat {heat.name} · {heat.n} s · engine {ENGINE_VERSION} · app {APP_VERSION}</span>
-  <span>Drag slider → scrub &nbsp;·&nbsp; Reset button → restart</span>
+  <span>🔥 Heat {heat.name} · {heat.n} s · engine {ENGINE_VERSION} · app {APP_VERSION}</span>
+  <span>{play_status} · {st.session_state['play_speed']} · pos {idx}/{heat.n-1}</span>
 </div>""",
     unsafe_allow_html=True,
 )
+
+# ── Auto-play loop ────────────────────────────────────────────────────────────
+# This runs AFTER the page is fully rendered, ensuring each frame is drawn
+# before advancing to the next one.
+if st.session_state["playing"]:
+    step = SPEED_STEPS.get(st.session_state["play_speed"], 3)
+    if state.idx < heat.n - 1:
+        state.idx = min(heat.n - 1, state.idx + step)
+        time.sleep(0.05)   # ~20 fps; keep rerun cadence smooth
+        st.rerun()
+    else:
+        # Reached end — stop auto-play
+        st.session_state["playing"] = False
+        st.rerun()

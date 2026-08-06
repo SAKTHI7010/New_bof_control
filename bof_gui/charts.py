@@ -8,7 +8,6 @@ from __future__ import annotations
 import matplotlib
 matplotlib.use("Agg")  # backend set to TkAgg by app before canvas creation
 from matplotlib.figure import Figure
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 from .theme import C
 
@@ -24,6 +23,7 @@ class BlitChart:
         self.fig = Figure(figsize=(4.2, height), facecolor=C.panel)
         self.ax = self.fig.add_subplot(111)
         self.ax2 = None
+        from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
         self.canvas = FigureCanvasTkAgg(self.fig, master=parent)
         self.widget = self.canvas.get_tk_widget()
         self.widget.configure(bg=C.panel, highlightthickness=0)

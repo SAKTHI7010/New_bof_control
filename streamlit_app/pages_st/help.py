@@ -8,7 +8,7 @@ if ROOT not in sys.path:
 import streamlit as st
 
 # Import the DOC list from the Tkinter panel (data only, no Tk calls)
-from bof_gui.panel_help import DOC
+from bof_gui.doc_content import DOC
 
 
 def _render_doc_item(kind: str, payload) -> str:

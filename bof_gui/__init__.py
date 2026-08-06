@@ -8,7 +8,4 @@ Run with::
 
     python run.py
 """
-from .app import BOFApp, main
-
 __version__ = "1.0.0"
-__all__ = ["BOFApp", "main"]

@@ -14,7 +14,6 @@ import streamlit as st
 from PIL import Image
 
 from bof_gui.theme import C
-from bof_gui.synoptic import SynopticCanvas
 
 
 def _kpi(label: str, value: str, unit: str, frac: float,
@@ -71,6 +70,7 @@ def _synoptic_png(heat, idx: int) -> bytes:
     syn_key = "_syn_canvas"
     if syn_key not in st.session_state:
         import tkinter as tk
+        from bof_gui.synoptic import SynopticCanvas
         frame = tk.Frame(root)
         sc = SynopticCanvas(frame, width=500, height=340)
         st.session_state[syn_key] = sc
